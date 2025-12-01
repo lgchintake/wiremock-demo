@@ -30,7 +30,7 @@ public class EmployeeController extends BaseResponse {
             NotFound notFound = NotFound.builder().errorCode(404).message("Employee not found").build();
             return getResponse(headers, notFound, HttpStatus.BAD_REQUEST);
         } else {
-            return getResponse(headers, employee, HttpStatus.CREATED);
+            return getResponse(headers, employee, HttpStatus.OK);
 
         }
     }
@@ -43,6 +43,6 @@ public class EmployeeController extends BaseResponse {
     public Response saveEmployeeDetails(HttpHeaders headers, String requestBody) {
         Employee employee = CommonUtil.convertJsonToObject(requestBody, Employee.class);
         employeeRepository.saveEmployee(employee);
-        return getResponse(headers, employee, HttpStatus.OK);
+        return getResponse(headers, employee, HttpStatus.CREATED);
     }
 }

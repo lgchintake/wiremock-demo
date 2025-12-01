@@ -3,9 +3,12 @@ package com.home.practice.repository;
 import com.home.practice.model.Employee;
 import com.home.practice.utils.CommonUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.concurrent.ConcurrentMapCache;
 import org.springframework.stereotype.Repository;
 import tools.jackson.databind.ObjectMapper;
 
@@ -18,6 +21,9 @@ public class EmployeeRepository {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private CacheManager cacheManager;
+
     private final Map<String, String> employeeDb = new HashMap<>();
 
     @Cacheable("employeeCache")
@@ -29,8 +35,18 @@ public class EmployeeRepository {
         return null;
     }
 
-    @Cacheable("employeeCache")
     public List<Employee> getAllEmployees() {
+        Cache cache = cacheManager.getCache("employeeCache");
+        if (cache instanceof ConcurrentMapCache) {
+            ConcurrentMapCache concurrentMapCache = (ConcurrentMapCache) cache;
+            Map<Object, Object> nativeCache = concurrentMapCache.getNativeCache();
+
+            nativeCache.forEach((key, value) -> {
+                System.out.println("Key: " + key + ", Value: " + value);
+            });
+        } else {
+            System.out.println("Cache is not a ConcurrentMapCache");
+        }
         return employeeDb.values().stream().map(data -> CommonUtil.convertJsonToObject(data, Employee.class)).collect(Collectors.toList());
     }
 
